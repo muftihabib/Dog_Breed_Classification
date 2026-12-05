@@ -1,14 +1,14 @@
-"""Sanity-check the dataset: python check_data.py /path/to/Dog_vision"""
+"""Sanity-check the dataset: python src/data/check_data.py data"""
 import os,hashlib,collections,sys
 import pandas as pd
 from PIL import Image
 sys.stdout.reconfigure(encoding='utf8')
 D=sys.argv[1] if len(sys.argv)>1 else '.'
-df=pd.read_csv(D+r'\labels.csv')
+df=pd.read_csv(os.path.join(D,'labels.csv'))
 print('columns',list(df.columns),'rows',len(df))
 print('null values',int(df.isna().sum().sum()),'| duplicate ids',int(df.id.duplicated().sum()))
 print('breed names with odd chars/whitespace/case:',[b for b in df.breed.unique() if b!=b.strip().lower()])
-tr=set(os.listdir(D+r'\train')); te=set(os.listdir(D+r'\test'))
+tr=set(os.listdir(os.path.join(D,'train'))); te=set(os.listdir(os.path.join(D,'test')))
 ids={i+'.jpg' for i in df.id}
 miss=sorted(ids-tr); extra=sorted(tr-ids)
 print('train files',len(tr),'| labelled but missing',len(miss),'| files without label',len(extra),extra)

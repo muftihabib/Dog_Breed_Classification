@@ -2,6 +2,10 @@ outputs/
 *.keras
 *.h5
 *.npy
+!models/dog_breed_model.keras
 .ipynb_checkpoints/
 __pycache__/
 venv/
+.venv/
+.pytest_cache/
+.ruff_cache/

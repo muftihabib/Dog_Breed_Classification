@@ -23,23 +23,37 @@ Source: Kaggle *Dog Breed Identification* competition data (derived from Stanfor
 - Split: stratified 80 / 10 / 10 (train / val / test), `random_state=42`.
 - The Kaggle `test/` folder has no labels, so it is only used to write `submission.csv`.
 
+## Live demo
+Static site on GitHub Pages: the model (converted to ONNX) runs in the visitor's browser with onnxruntime-web, so photos never leave their device and no server is needed.
+Live at `https://muftihabib.github.io/Project-ML/` once Pages is enabled (Settings -> Pages -> Deploy from branch `main`, folder `/docs`).
+
 ## Project structure
-| File | Purpose |
-|---|---|
-| `train.py` | Data loading, split, training (`head` / `finetune`), evaluation, submission |
-| `Dog_Breed_Classification.ipynb` | Clean Colab walkthrough: EDA → training → confusion matrix → predict your own image |
-| `check_data.py` | Dataset integrity report (missing/corrupt/duplicate images, label conflicts) |
-| `requirements.txt` | Pinned dependencies |
+```
+Project-ML/
+├── .github/workflows/ci.yml   # lint, data check, tests
+├── data/                      # labels.csv, train/, test/
+├── src/
+│   ├── data/check_data.py     # dataset integrity report
+│   └── models/train.py        # split, train (head / finetune), evaluate, submission
+├── models/                    # trained model: dog_breed_model.keras, breeds.json
+├── docs/                      # GitHub Pages site: index.html + model/ (ONNX)
+├── scripts/export_onnx.py     # .keras -> docs/model/dog_breed.onnx
+├── notebooks/                 # Colab walkthrough
+├── tests/test_data.py
+├── outputs/                   # training outputs (gitignored)
+├── requirements.txt           # training deps
+└── Makefile
+```
 
 ## Usage
 ```bash
 pip install -r requirements.txt
-# CPU-friendly baseline
-python train.py --data data --mode head
-# GPU (e.g. Colab): augmentation + fine-tuning
-python train.py --data data --mode finetune --epochs 15 --finetune-epochs 15
+make check                      # dataset report
+make train                      # CPU baseline (python src/models/train.py --data data --mode head)
+# GPU (e.g. Colab): python src/models/train.py --data data --mode finetune --epochs 15 --finetune-epochs 15
+make site                       # preview the web app locally
 ```
-Outputs go to `outputs/`: `results.json`, `confusion_matrix.npy`, `dog_breed_model.keras`, `breeds.json`, `submission.csv`.
+After retraining: copy `outputs/dog_breed_model.keras` and `breeds.json` into `models/`, then `pip install tf2onnx onnx` and `make onnx` to rebuild the browser model.
 
 ## Notes
 - Built as the final project for the Deep Learning School.

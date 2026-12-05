@@ -7,8 +7,8 @@ Two modes:
             backbone and fine-tune at a low learning rate. Use a GPU (e.g. Colab).
 
 Usage:
-  python train.py --data "G:/My Drive/Colab Notebooks/Dog_vision" --mode head
-  python train.py --data /content/drive/MyDrive/Colab\\ Notebooks/Dog_vision --mode finetune
+  python src/models/train.py --data data --mode head
+  python src/models/train.py --data data --mode finetune
 """
 import argparse
 import hashlib
