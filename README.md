@@ -24,12 +24,13 @@ Source: Kaggle *Dog Breed Identification* competition data (derived from Stanfor
 - The Kaggle `test/` folder has no labels, so it is only used to write `submission.csv`.
 
 ## Live demo
-Static site on GitHub Pages: the model (converted to ONNX) runs in the visitor's browser with onnxruntime-web, so photos never leave their device and no server is needed.
-Live at `https://muftihabib.github.io/Project-ML/` once Pages is enabled (Settings -> Pages -> Deploy from branch `main`, folder `/docs`).
+**https://muftihabib.github.io/Dog_Breed_Classification/**
+
+Upload a dog photo and get the top-5 breeds. It is a static site on GitHub Pages: the model (converted to ONNX) runs in your browser with onnxruntime-web, so photos never leave your device and no server is needed. The first visit downloads the 23 MB model.
 
 ## Project structure
 ```
-Project-ML/
+Dog_Breed_Classification/
 ├── .github/workflows/ci.yml   # lint, data check, tests
 ├── data/                      # labels.csv, train/, test/
 ├── src/
