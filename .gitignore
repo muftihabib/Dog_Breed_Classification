@@ -1,0 +1,7 @@
+outputs/
+*.keras
+*.h5
+*.npy
+.ipynb_checkpoints/
+__pycache__/
+venv/

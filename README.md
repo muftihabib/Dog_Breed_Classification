@@ -1,22 +1,46 @@
-🐶 Image Classification:  Dog Breeds 
-This image classification project focuses on classifying images into 1000  different dog breeds. It was developed as the final project for the Deep Learning School. 
+# 🐶 Dog Breed Classification (120 breeds)
 
-📋 Project Overview
-The goal of this project is to build a deep learning model that can accurately classify images of dogs into one of the specified breeds. The model is trained on a large dataset of labeled dog images and evaluated using a separate test set. 
+Image classifier for 120 dog breeds (Kaggle *Dog Breed Identification* data), built with transfer learning on **EfficientNetV2-B0** (ImageNet weights) in TensorFlow/Keras.
 
-🖥️ Model Architecture
-The deep learning model for this image classification task utilizes a state-of-the-art convolutional neural network architecture. The specific architecture used is the ResNet-50 model, pretrained on the ImageNet dataset.
+## Results
+Measured on a **held-out, stratified test split** (964 images never used for training or validation; exact-duplicate images removed first):
 
-🧑‍💻 Implementation Details
-The project is implemented in Python using the TensorFlow deep learning framework. The dataset consists of images of various dog breeds, and data augmentation techniques such as random crops, flips, and rotations are applied to increase the robustness of the model. 
+| Metric | Value |
+|---|---|
+| Top-1 accuracy | **87.1%** |
+| Top-5 accuracy | **98.6%** |
+| Macro F1 | 0.867 |
 
-The training process involves feeding batches of images through the model, calculating the loss using a cross-entropy criterion, and optimizing the model's parameters using the Adam optimizer.
+These numbers are from `--mode head` (frozen EfficientNetV2-B0 features + a small classifier, trained on CPU).
+Weakest breeds (F1): eskimo_dog 0.36, siberian_husky 0.47, lhasa 0.53, american_staffordshire_terrier 0.55, miniature_poodle 0.59 — visually similar breeds get confused.
+`--mode finetune` (augmentation + fine-tuning the top backbone layers, GPU) is implemented and smoke-tested, but its full-run accuracy has not been measured yet.
 
-📂 Dataset
-The dataset used in this project is a collection of dog images sourced from various online databases and curated specifically for this task. It consists of labeled images for each of the dog breeds. The dataset is split into training, validation, and test sets. 
+## Data
+The dataset is included in `data/` (`data/train/`, `data/test/`, `data/labels.csv`; ~290 MB). Run with `--data data`.
+Source: Kaggle *Dog Breed Identification* competition data (derived from Stanford Dogs) - check Kaggle's terms before reusing it elsewhere.
+- 120 breeds, 57–119 images each. `labels.csv` lists 10,222 images; the copy used here had 9,653 of them on disk (missing ones are skipped automatically).
+- Data cleaning: 9 byte-identical duplicate images and 12 images whose duplicates carry *conflicting* labels are removed (`drop_duplicates` in `train.py`), so no image leaks across splits. Run `python check_data.py data` for a full integrity report.
+- Split: stratified 80 / 10 / 10 (train / val / test), `random_state=42`.
+- The Kaggle `test/` folder has no labels, so it is only used to write `submission.csv`.
 
-📊 Performance Evaluation
-The performance of the trained model is evaluated using the test set. The evaluation metrics used include top-1 accuracy, which measures the percentage of images for which the correct breed is the top predicted class, and top-5 accuracy, which considers the correct breed among the top 5 predicted classes.
+## Project structure
+| File | Purpose |
+|---|---|
+| `train.py` | Data loading, split, training (`head` / `finetune`), evaluation, submission |
+| `Dog_Breed_Classification.ipynb` | Clean Colab walkthrough: EDA → training → confusion matrix → predict your own image |
+| `check_data.py` | Dataset integrity report (missing/corrupt/duplicate images, label conflicts) |
+| `requirements.txt` | Pinned dependencies |
 
-🚀 Results
-The trained model achieves an impressive top-1 accuracy of 90% and a top-5 accuracy of 98% on the test set, demonstrating its effectiveness in classifying dog breeds from images.
+## Usage
+```bash
+pip install -r requirements.txt
+# CPU-friendly baseline
+python train.py --data data --mode head
+# GPU (e.g. Colab): augmentation + fine-tuning
+python train.py --data data --mode finetune --epochs 15 --finetune-epochs 15
+```
+Outputs go to `outputs/`: `results.json`, `confusion_matrix.npy`, `dog_breed_model.keras`, `breeds.json`, `submission.csv`.
+
+## Notes
+- Built as the final project for the Deep Learning School.
+- Earlier versions of this README claimed 1000 breeds, ResNet-50 and 90%/98% accuracy; that did not match the code and has been corrected.
